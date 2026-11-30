@@ -1,42 +1,76 @@
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Scanner;
 
 class Subject {
-    String code;
-    String name;
-    int credits;
-    double marks;
-    boolean isAudit;
+    private final String code;
+    private final String name;
+    private final int credits;
+    private double marks;
+    private final boolean isAudit;
 
     public Subject(String code, String name, int credits, double marks, boolean isAudit) {
-        this.code = code;
-        this.name = name;
+        if (code == null || code.trim().isEmpty()) throw new IllegalArgumentException("Invalid subject code");
+        if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("Invalid subject name");
+        if (credits < 0) throw new IllegalArgumentException("Credits cannot be negative");
+
+        this.code = code.trim();
+        this.name = name.trim();
         this.credits = credits;
-        this.marks = marks;
         this.isAudit = isAudit;
+        setMarks(marks);
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    public double getMarks() {
+        return marks;
+    }
+
+    public void setMarks(double marks) {
+        if (marks < 0.0 || marks > 100.0) {
+            throw new IllegalArgumentException("Marks must be between 0 and 100");
+        }
+        this.marks = marks;
+    }
+
+    public boolean isAudit() {
+        return isAudit;
     }
 
     public int getGradePoint() {
         if (isAudit) return 0;
-        if (marks >= 90) return 10;
-        if (marks >= 80) return 9;
-        if (marks >= 70) return 8;
-        if (marks >= 60) return 7;
-        if (marks >= 50) return 6;
-        if (marks >= 40) return 5;
+        if (marks >= 90.0) return 10;
+        if (marks >= 80.0) return 9;
+        if (marks >= 70.0) return 8;
+        if (marks >= 60.0) return 7;
+        if (marks >= 50.0) return 6;
+        if (marks >= 40.0) return 5;
         return 0;
     }
 
     public String getGrade() {
         if (isAudit) return "SATISFACTORY";
-        int gp = getGradePoint();
-        if (gp == 10) return "O";
-        if (gp == 9) return "A+";
-        if (gp == 8) return "A";
-        if (gp == 7) return "B+";
-        if (gp == 6) return "B";
-        if (gp == 5) return "C";
-        return "F";
+        return switch (getGradePoint()) {
+            case 10 -> "O";
+            case 9 -> "A+";
+            case 8 -> "A";
+            case 7 -> "B+";
+            case 6 -> "B";
+            case 5 -> "C";
+            default -> "F";
+        };
     }
 
     public double getCreditPoints() {
@@ -46,21 +80,108 @@ class Subject {
 }
 
 class Student {
-    String name;
-    String prn;
-    String department;
-    String semester;
-    ArrayList<Subject> subjects = new ArrayList<>();
+    private final String name;
+    private final String prn;
+    private final String department;
+    private final String semester;
+    private final List<Subject> subjects;
 
     public Student(String name, String prn, String department, String semester) {
-        this.name = name;
-        this.prn = prn;
-        this.department = department;
-        this.semester = semester;
+        this.name = (name != null && !name.trim().isEmpty()) ? name.trim() : "Student";
+        this.prn = (prn != null && !prn.trim().isEmpty()) ? prn.trim() : "N/A";
+        this.department = (department != null) ? department.trim() : "Engineering";
+        this.semester = (semester != null) ? semester.trim() : "Term";
+        this.subjects = new ArrayList<>();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getPrn() {
+        return prn;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public String getSemester() {
+        return semester;
     }
 
     public void addSubject(Subject s) {
+        if (s == null) throw new IllegalArgumentException("Subject cannot be null");
         subjects.add(s);
+    }
+
+    public List<Subject> getSubjects() {
+        return Collections.unmodifiableList(subjects);
+    }
+}
+
+class GradeReport {
+    private final int totalCredits;
+    private final double totalPoints;
+    private final double sgpa;
+    private final String classification;
+
+    public GradeReport(int totalCredits, double totalPoints, double sgpa, String classification) {
+        this.totalCredits = totalCredits;
+        this.totalPoints = totalPoints;
+        this.sgpa = sgpa;
+        this.classification = classification;
+    }
+
+    public int getTotalCredits() {
+        return totalCredits;
+    }
+
+    public double getTotalPoints() {
+        return totalPoints;
+    }
+
+    public double getSgpa() {
+        return sgpa;
+    }
+
+    public String getClassification() {
+        return classification;
+    }
+}
+
+class SGPACalculatorEngine {
+    public static GradeReport calculate(Student student) {
+        double totalPoints = 0.0;
+        int totalCredits = 0;
+        boolean hasFail = false;
+
+        for (Subject s : student.getSubjects()) {
+            if (!s.isAudit()) {
+                totalPoints += s.getCreditPoints();
+                totalCredits += s.getCredits();
+                if (s.getGradePoint() == 0) {
+                    hasFail = true;
+                }
+            }
+        }
+
+        double sgpa = (totalCredits > 0) ? (totalPoints / totalCredits) : 0.0;
+        String classification;
+
+        if (hasFail || sgpa < 5.0) {
+            classification = "FAIL / ATKT";
+        } else if (sgpa >= 7.75) {
+            classification = "FIRST CLASS WITH DISTINCTION";
+        } else if (sgpa >= 6.75) {
+            classification = "FIRST CLASS";
+        } else if (sgpa >= 6.0) {
+            classification = "HIGHER SECOND CLASS";
+        } else {
+            classification = "SECOND CLASS";
+        }
+
+        return new GradeReport(totalCredits, totalPoints, sgpa, classification);
     }
 }
 
@@ -125,38 +246,32 @@ public class SGPACalculatorApp {
     }
 
     static void printResult(Student student) {
-        double totalPoints = 0;
-        int totalCredits = 0;
+        GradeReport report = SGPACalculatorEngine.calculate(student);
 
         System.out.println("\n=========================================================================");
         System.out.println("SWVSM'S TKIET WARANANAGAR - AUTONOMOUS B.TECH SGPA MARKSHEET");
-        System.out.println("Department: " + student.department);
-        System.out.println("Semester  : " + student.semester);
-        System.out.println("Student   : " + student.name + " | PRN: " + student.prn);
+        System.out.println("Department: " + student.getDepartment());
+        System.out.println("Semester  : " + student.getSemester());
+        System.out.println("Student   : " + student.getName() + " | PRN: " + student.getPrn());
         System.out.println("=========================================================================");
         System.out.printf("%-16s | %-32s | %-5s | %-4s | %-5s | %s%n", "Code", "Subject", "Marks", "Cred", "Grade", "Points");
         System.out.println("-------------------------------------------------------------------------");
 
-        for (Subject s : student.subjects) {
-            if (!s.isAudit) {
-                totalPoints += s.getCreditPoints();
-                totalCredits += s.credits;
-            }
+        for (Subject s : student.getSubjects()) {
             System.out.printf("%-16s | %-32s | %5.1f | %-4d | %-5s | %.1f%n",
-                    s.code,
-                    truncate(s.name, 32),
-                    s.marks,
-                    s.credits,
+                    s.getCode(),
+                    truncate(s.getName(), 32),
+                    s.getMarks(),
+                    s.getCredits(),
                     s.getGrade(),
                     s.getCreditPoints());
         }
 
-        double sgpa = (totalCredits > 0) ? (totalPoints / totalCredits) : 0;
-
         System.out.println("-------------------------------------------------------------------------");
-        System.out.println("Total Credits Earned (Excluding Audit): " + totalCredits);
-        System.out.println("Total Credit Points Earned            : " + totalPoints);
-        System.out.printf("Final SGPA                            : %.2f / 10.00%n", sgpa);
+        System.out.println("Total Credits Earned (Excluding Audit): " + report.getTotalCredits());
+        System.out.println("Total Credit Points Earned            : " + report.getTotalPoints());
+        System.out.printf("Final SGPA                            : %.2f / 10.00%n", report.getSgpa());
+        System.out.println("Classification                        : " + report.getClassification());
         System.out.println("=========================================================================");
     }
 

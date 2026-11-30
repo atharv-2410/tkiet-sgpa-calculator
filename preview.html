@@ -664,6 +664,22 @@ footer {
 </footer>
 
 <script>
+// Security helpers: Sanitize inputs and escape HTML to prevent XSS attacks
+function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function sanitizeInput(str, maxLen = 100) {
+    if (!str) return "";
+    return String(str).trim().substring(0, maxLen).replace(/[<>]/g, "");
+}
+
 // Global state
 let currentDeptKey = "humanities";
 let currentYearKey = "fy";
@@ -689,7 +705,8 @@ function closePrnLookupModal() {
 }
 
 async function handleSearchByPrn() {
-    const prn = document.getElementById("searchPrnInput").value.trim();
+    const rawPrn = document.getElementById("searchPrnInput").value;
+    const prn = sanitizeInput(rawPrn, 30);
     const resultsDiv = document.getElementById("prnSearchResults");
 
     if (!prn) {
@@ -706,16 +723,16 @@ async function handleSearchByPrn() {
         return;
     }
 
-    resultsDiv.innerHTML = `<div style="padding:10px;color:#666">Searching Supabase database for PRN: <strong>${prn}</strong>...</div>`;
+    resultsDiv.innerHTML = `<div style="padding:10px;color:#666">Searching database for PRN: <strong>${escapeHtml(prn)}</strong>...</div>`;
 
     const res = await fetchResultsByPrnFromSupabase(prn);
     if (!res.success) {
-        resultsDiv.innerHTML = `<div style="color:#b53d3d;padding:10px">Error fetching results: ${res.error}</div>`;
+        resultsDiv.innerHTML = `<div style="color:#b53d3d;padding:10px">Error fetching results: ${escapeHtml(res.error)}</div>`;
         return;
     }
 
     if (!res.data || res.data.length === 0) {
-        resultsDiv.innerHTML = `<div style="padding:10px;color:#777">No calculation records found for PRN <strong>${prn}</strong> in database.</div>`;
+        resultsDiv.innerHTML = `<div style="padding:10px;color:#777">No calculation records found for PRN <strong>${escapeHtml(prn)}</strong> in database.</div>`;
         return;
     }
 
@@ -725,13 +742,13 @@ async function handleSearchByPrn() {
         html += `
             <div style="border:1px solid #ddd;border-radius:5px;padding:10px;margin-bottom:8px;background:#faf8f5">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                    <strong style="color:#692c2c">${r.student_name} (${r.prn})</strong>
+                    <strong style="color:#692c2c">${escapeHtml(r.student_name)} (${escapeHtml(r.prn)})</strong>
                     <span style="background:#692c2c;color:white;padding:2px 8px;border-radius:4px;font-weight:bold">${parseFloat(r.sgpa).toFixed(2)} SGPA</span>
                 </div>
                 <div style="color:#666;font-size:11.5px">
-                    ${r.department} | ${r.semester} | Credits: ${r.total_credits} | ${r.classification}
+                    ${escapeHtml(r.department)} | ${escapeHtml(r.semester)} | Credits: ${Number(r.total_credits)} | ${escapeHtml(r.classification)}
                 </div>
-                <div style="color:#888;font-size:10.5px;margin-top:3px">Saved on: ${dateStr}</div>
+                <div style="color:#888;font-size:10.5px;margin-top:3px">Saved on: ${escapeHtml(dateStr)}</div>
             </div>
         `;
     });
@@ -905,8 +922,10 @@ function getGradePoint(marks) {
 }
 
 function calculateSGPA() {
-    const studentName = document.getElementById("student").value.trim() || "Student";
-    const prn = document.getElementById("prn").value.trim() || "N/A";
+    const rawStudent = document.getElementById("student").value;
+    const rawPrn = document.getElementById("prn").value;
+    const studentName = sanitizeInput(rawStudent, 80) || "Student";
+    const prn = sanitizeInput(rawPrn, 30) || "N/A";
 
     const dept = SYLLABUS_DB[currentDeptKey];
     const yearObj = dept.years[currentYearKey];
@@ -926,8 +945,8 @@ function calculateSGPA() {
             reportRows += `
                 <tr>
                     <td>${i + 1}</td>
-                    <td><code>${sub.code}</code></td>
-                    <td class="sub-name-cell">${sub.name}</td>
+                    <td><code>${escapeHtml(sub.code)}</code></td>
+                    <td class="sub-name-cell">${escapeHtml(sub.name)}</td>
                     <td>Audit</td>
                     <td>0</td>
                     <td><span style="color:#2f7023;font-weight:bold">Satisfactory</span></td>
@@ -1007,11 +1026,11 @@ function calculateSGPA() {
         reportRows += `
             <tr>
                 <td>${i + 1}</td>
-                <td><code>${sub.code}</code></td>
-                <td class="sub-name-cell">${subjectName}</td>
+                <td><code>${escapeHtml(sub.code)}</code></td>
+                <td class="sub-name-cell">${escapeHtml(subjectName)}</td>
                 <td>${marks}/100</td>
                 <td>${sub.credits}</td>
-                <td><strong>${gradeObj.grade}</strong></td>
+                <td><strong>${escapeHtml(gradeObj.grade)}</strong></td>
                 <td>${gradeObj.gp}</td>
                 <td>${creditPoints.toFixed(1)}</td>
             </tr>
@@ -1051,10 +1070,10 @@ function calculateSGPA() {
     tag.style.color = "#ffffff";
 
     document.getElementById("studentInfoText").innerHTML = `
-        <strong>Student:</strong> ${studentName} &nbsp;|&nbsp; 
-        <strong>PRN:</strong> ${prn} &nbsp;|&nbsp; 
-        <strong>Program:</strong> ${dept.name} &nbsp;|&nbsp; 
-        <strong>Term:</strong> ${sem.name}
+        <strong>Student:</strong> ${escapeHtml(studentName)} &nbsp;|&nbsp; 
+        <strong>PRN:</strong> ${escapeHtml(prn)} &nbsp;|&nbsp; 
+        <strong>Program:</strong> ${escapeHtml(dept.name)} &nbsp;|&nbsp; 
+        <strong>Term:</strong> ${escapeHtml(sem.name)}
     `;
 
     document.getElementById("reportTableBody").innerHTML = reportRows;
