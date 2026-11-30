@@ -16,10 +16,11 @@
 
 <title>TKIET | Universal B.Tech SGPA Calculator</title>
 
-<!-- Supabase JS SDK & Configuration -->
+<!-- Supabase JS SDK, Syllabus Database & Audio Engine -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/syllabusData.js"></script>
 <script src="assets/supabaseConfig.js"></script>
+<script src="assets/soundEngine.js"></script>
 
 <style>
 * {
@@ -290,15 +291,47 @@ select:focus, input:focus {
 button {
     border: none;
     padding: 13px 24px;
-    border-radius: 5px;
+    border-radius: 6px;
     cursor: pointer;
     font-weight: bold;
     font-size: 14px;
-    transition: background 0.2s, transform 0.1s;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    user-select: none;
+}
+
+button:hover {
+    transform: translateY(-2px) scale(1.02);
 }
 
 button:active {
-    transform: scale(0.99);
+    transform: translateY(1px) scale(0.97);
+}
+
+.btn-icon {
+    font-size: 16px;
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+button:hover .btn-icon {
+    transform: scale(1.2) rotate(6deg);
+}
+
+.pulse-btn {
+    animation: calculatePulse 2.4s infinite ease-in-out;
+}
+
+@keyframes calculatePulse {
+    0%, 100% {
+        box-shadow: 0 4px 14px rgba(105, 44, 44, 0.35);
+    }
+    50% {
+        box-shadow: 0 4px 22px rgba(217, 173, 104, 0.75);
+    }
 }
 
 .calculate {
@@ -309,6 +342,7 @@ button:active {
 
 .calculate:hover {
     background: #4d2020;
+    box-shadow: 0 6px 18px rgba(105, 44, 44, 0.35);
 }
 
 .demo-btn {
@@ -319,6 +353,7 @@ button:active {
 
 .demo-btn:hover {
     background: #d8c7b0;
+    box-shadow: 0 4px 12px rgba(105, 44, 44, 0.15);
 }
 
 .reset {
@@ -328,6 +363,54 @@ button:active {
 
 .reset:hover {
     background: #ded7cf;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Verdict Feedback Box */
+.verdict-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.verdict-good {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 6px solid #16a34a;
+    color: #14532d;
+}
+
+.verdict-avg {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 6px solid #0284c7;
+    color: #0c4a6e;
+}
+
+.verdict-somber {
+    background: #fffbeb;
+    border: 1px solid #fef3c7;
+    border-left: 6px solid #d97706;
+    color: #78350f;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.92); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Gold glow for distinction */
+@keyframes goldenGlow {
+    0%, 100% { box-shadow: 0 0 14px rgba(217, 173, 104, 0.4); }
+    50% { box-shadow: 0 0 28px rgba(217, 173, 104, 0.95); }
+}
+
+.gold-glow {
+    animation: goldenGlow 1.8s infinite alternate ease-in-out;
 }
 
 .result {
@@ -495,7 +578,12 @@ footer {
 
 <nav>
     <div>HOME &nbsp;/&nbsp; ACADEMICS &nbsp;/&nbsp; UNIVERSAL B.TECH SGPA CALCULATOR</div>
-    <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
+    <div class="nav-right">
+        <button type="button" id="audioToggleBtn" onclick="toggleAudio()" style="background:#f7efe6;color:#692c2c;border:1px solid #d9ad68;padding:5px 12px;border-radius:14px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px">
+            <span id="audioIcon">🔊</span> <span id="audioText">Sound: ON</span>
+        </button>
+        <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
+    </div>
 </nav>
 
 <main class="container">
@@ -578,19 +666,28 @@ footer {
         <div id="subjectsContainer"></div>
 
         <div class="btn-group">
-            <button type="button" class="calculate" onclick="calculateSGPA()">CALCULATE MY SGPA</button>
-            <button type="button" class="demo-btn" onclick="fillDemoMarks()">Quick Fill Sample Marks</button>
-            <button type="button" class="reset" onclick="resetForm()">Clear Form</button>
+            <button type="button" class="calculate pulse-btn" id="calcBtn" onclick="calculateSGPA()"><span class="btn-icon">⚡</span> <span id="calcBtnText">CALCULATE MY SGPA</span></button>
+            <button type="button" class="demo-btn" onclick="fillDemoMarks()"><span class="btn-icon">🎲</span> Quick Fill Sample Marks</button>
+            <button type="button" class="reset" onclick="resetForm()"><span class="btn-icon">🧹</span> Clear Form</button>
         </div>
     </section>
 
     <!-- 04. SGPA Result Card & Marksheet -->
     <section class="result" id="resultCard">
-        <div class="sgpa-banner">
+        <div class="sgpa-banner" id="sgpaBanner">
             <p>SEMESTER GRADE POINT AVERAGE (SGPA)</p>
             <h1 id="finalSGPA">0.00</h1>
             <p>Out of 10.00 Scale</p>
             <div class="class-tag" id="classTag">PASS</div>
+        </div>
+
+        <!-- Quick Motivational Verdict Box -->
+        <div id="verdictCard" class="verdict-box" style="display:none">
+            <div id="verdictIcon" style="font-size:32px;flex-shrink:0">🏆</div>
+            <div>
+                <h4 id="verdictTitle" style="font-size:16px;margin-bottom:4px;font-weight:bold">Outstanding Academic Excellence!</h4>
+                <p id="verdictMessage" style="font-size:13px;line-height:1.5"></p>
+            </div>
         </div>
 
         <div id="supabaseSaveBadge" style="display:none;background:#eef7ee;color:#1c6934;padding:9px 14px;border-radius:5px;font-size:12px;margin-bottom:14px;border-left:4px solid #3ca55c"></div>
@@ -630,9 +727,9 @@ footer {
         </div>
 
         <div class="actions">
-            <button type="button" class="calculate" style="flex:1" onclick="window.print()">Print / Save as PDF</button>
-            <button type="button" class="reset" onclick="scrollBackToEdit()">Edit Marks</button>
-            <button type="button" class="demo-btn" onclick="location.reload()">New Calculation</button>
+            <button type="button" class="calculate" style="flex:1" onclick="window.print()"><span class="btn-icon">🖨️</span> Print / Save Marksheet</button>
+            <button type="button" class="reset" onclick="scrollBackToEdit()"><span class="btn-icon">✏️</span> Edit Marks</button>
+            <button type="button" class="demo-btn" onclick="location.reload()"><span class="btn-icon">🔄</span> New Calculation</button>
         </div>
     </section>
 
@@ -688,6 +785,34 @@ let currentSemKey = "sem1_groupA";
 function initApp() {
     populateDepartments();
     onDepartmentChange();
+    if (window.TKIET_AUDIO) {
+        updateAudioButtonUI(TKIET_AUDIO.isMuted());
+    }
+}
+
+function toggleAudio() {
+    if (window.TKIET_AUDIO) {
+        const currentlyMuted = TKIET_AUDIO.isMuted();
+        TKIET_AUDIO.setMuted(!currentlyMuted);
+        updateAudioButtonUI(!currentlyMuted);
+        if (currentlyMuted) {
+            TKIET_AUDIO.playClick();
+        }
+    }
+}
+
+function updateAudioButtonUI(muted) {
+    const icon = document.getElementById("audioIcon");
+    const text = document.getElementById("audioText");
+    if (icon && text) {
+        if (muted) {
+            icon.textContent = "🔇";
+            text.textContent = "Sound: OFF";
+        } else {
+            icon.textContent = "🔊";
+            text.textContent = "Sound: ON";
+        }
+    }
 }
 
 function openPrnLookupModal() {
@@ -921,6 +1046,33 @@ function getGradePoint(marks) {
     return { gp: 0, grade: "F", desc: "Fail" };
 }
 
+function animateSgpaCounter(targetSgpa) {
+    const el = document.getElementById("finalSGPA");
+    const statEl = document.getElementById("statSGPA");
+    const duration = 800;
+    const startTime = performance.now();
+
+    function updateNumber(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeOutQuart
+        const ease = 1 - Math.pow(1 - progress, 4);
+        const current = (ease * targetSgpa).toFixed(2);
+
+        if (el) el.textContent = current;
+        if (statEl) statEl.textContent = current;
+
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        } else {
+            if (el) el.textContent = targetSgpa.toFixed(2);
+            if (statEl) statEl.textContent = targetSgpa.toFixed(2);
+        }
+    }
+
+    requestAnimationFrame(updateNumber);
+}
+
 function calculateSGPA() {
     const rawStudent = document.getElementById("student").value;
     const rawPrn = document.getElementById("prn").value;
@@ -938,6 +1090,7 @@ function calculateSGPA() {
     let reportRows = "";
     const subjectsBreakdown = [];
 
+    // 1. Validate all inputs first
     for (let i = 0; i < subjects.length; i++) {
         const sub = subjects[i];
 
@@ -1038,88 +1191,186 @@ function calculateSGPA() {
     }
 
     const totalCredits = sem.totalCredits || earnedCredits;
-    const sgpa = (earnedCredits > 0) ? (totalCreditPoints / earnedCredits) : 0;
+    const finalCalculatedSGPA = (earnedCredits > 0) ? (totalCreditPoints / earnedCredits) : 0;
 
-    document.getElementById("finalSGPA").textContent = sgpa.toFixed(2);
-    document.getElementById("statCredits").textContent = totalCredits;
-    document.getElementById("statPoints").textContent = totalCreditPoints.toFixed(1);
-    document.getElementById("statSGPA").textContent = sgpa.toFixed(2);
-
-    let classification = "FIRST CLASS WITH DISTINCTION";
-    let tagColor = "#2b6b23";
-    if (hasFail || sgpa < 5.0) {
-        classification = "FAIL / ATKT";
-        tagColor = "#b82b2b";
-    } else if (sgpa >= 7.75) {
-        classification = "FIRST CLASS WITH DISTINCTION";
-        tagColor = "#2b6b23";
-    } else if (sgpa >= 6.75) {
-        classification = "FIRST CLASS";
-        tagColor = "#1f5f8b";
-    } else if (sgpa >= 6.0) {
-        classification = "HIGHER SECOND CLASS";
-        tagColor = "#66571a";
-    } else {
-        classification = "SECOND CLASS";
-        tagColor = "#775522";
+    // 2. Button suspense & loading animation
+    const calcBtn = document.getElementById("calcBtn");
+    const calcBtnText = document.getElementById("calcBtnText");
+    if (calcBtn) {
+        calcBtn.disabled = true;
+        calcBtn.style.opacity = "0.85";
+    }
+    if (calcBtnText) {
+        calcBtnText.innerHTML = "⏳ Computing Grade Points... (Hold your breath!)";
     }
 
-    const tag = document.getElementById("classTag");
-    tag.textContent = classification;
-    tag.style.background = tagColor;
-    tag.style.color = "#ffffff";
+    if (window.TKIET_AUDIO) {
+        TKIET_AUDIO.playPop();
+    }
 
-    document.getElementById("studentInfoText").innerHTML = `
-        <strong>Student:</strong> ${escapeHtml(studentName)} &nbsp;|&nbsp; 
-        <strong>PRN:</strong> ${escapeHtml(prn)} &nbsp;|&nbsp; 
-        <strong>Program:</strong> ${escapeHtml(dept.name)} &nbsp;|&nbsp; 
-        <strong>Term:</strong> ${escapeHtml(sem.name)}
-    `;
+    const countdownDuration = 1100;
 
-    document.getElementById("reportTableBody").innerHTML = reportRows;
+    function renderFinalResult() {
+        if (calcBtn) {
+            calcBtn.disabled = false;
+            calcBtn.style.opacity = "1";
+        }
+        if (calcBtnText) {
+            calcBtnText.innerHTML = "CALCULATE MY SGPA";
+        }
 
-    const resCard = document.getElementById("resultCard");
-    resCard.style.display = "block";
-    resCard.scrollIntoView({ behavior: "smooth" });
+        // Animate counter
+        animateSgpaCounter(finalCalculatedSGPA);
+        document.getElementById("statCredits").textContent = totalCredits;
+        document.getElementById("statPoints").textContent = totalCreditPoints.toFixed(1);
 
-    // Auto-save to Supabase if connected
-    const saveBadge = document.getElementById("supabaseSaveBadge");
-    if (typeof isSupabaseConfigured === "function" && isSupabaseConfigured()) {
-        const record = {
-            studentName,
-            prn,
-            department: dept.name,
-            semester: sem.name,
-            academicYear: document.getElementById("batchSelect").value,
-            totalCredits,
-            creditPoints: totalCreditPoints,
-            sgpa: parseFloat(sgpa.toFixed(2)),
-            classification,
-            subjectsBreakdown
-        };
+        const banner = document.getElementById("sgpaBanner");
+        const verdictCard = document.getElementById("verdictCard");
+        const verdictIcon = document.getElementById("verdictIcon");
+        const verdictTitle = document.getElementById("verdictTitle");
+        const verdictMessage = document.getElementById("verdictMessage");
 
-        saveBadge.style.display = "block";
-        saveBadge.innerHTML = `☁️ <em>Saving record to Supabase database...</em>`;
+        let classification = "FIRST CLASS WITH DISTINCTION";
+        let tagColor = "#2b6b23";
 
-        saveStudentResultToSupabase(record).then(res => {
-            if (res.success) {
-                saveBadge.style.background = "#eef8f0";
-                saveBadge.style.color = "#206935";
-                saveBadge.style.borderLeftColor = "#3ca55c";
-                saveBadge.innerHTML = `☁️ <strong>Saved to Supabase:</strong> Result successfully stored in <code>student_results</code> table.`;
-            } else {
-                saveBadge.style.background = "#fff4e5";
-                saveBadge.style.color = "#9c5c16";
-                saveBadge.style.borderLeftColor = "#f59e0b";
-                saveBadge.innerHTML = `⚠️ <strong>Supabase Note:</strong> Result not synced (${res.error}). Verify table schema.`;
+        if (hasFail || finalCalculatedSGPA < 5.0) {
+            classification = "FAIL / ATKT";
+            tagColor = "#b82b2b";
+            if (banner) banner.classList.remove("gold-glow");
+            if (verdictCard) {
+                verdictCard.className = "verdict-box verdict-somber";
+                verdictIcon.textContent = "💪";
+                verdictTitle.textContent = "Keep Your Head High — Comeback Mode Activated!";
+                verdictMessage.textContent = "Don't be discouraged! Engineering is a journey of resilience and continuous learning. Reach out to your TKIET faculty mentors, review the core subjects with study peers, and turn this into your greatest comeback next semester!";
+                verdictCard.style.display = "flex";
             }
-        });
+            if (window.TKIET_AUDIO) {
+                TKIET_AUDIO.playSomberTone();
+            }
+        } else if (finalCalculatedSGPA >= 7.75) {
+            classification = "FIRST CLASS WITH DISTINCTION";
+            tagColor = "#2b6b23";
+            if (banner) banner.classList.add("gold-glow");
+            if (verdictCard) {
+                verdictCard.className = "verdict-box verdict-good";
+                verdictIcon.textContent = "🏆";
+                verdictTitle.textContent = "Outstanding Academic Excellence! (Distinction)";
+                verdictMessage.textContent = "Spectacular achievement! You have earned First Class with Distinction and placed yourself among the academic leaders of TKIET Warananagar. Keep leading the way with innovation and precision!";
+                verdictCard.style.display = "flex";
+            }
+            if (window.TKIET_AUDIO) {
+                TKIET_AUDIO.playVictoryFanfare();
+                TKIET_AUDIO.triggerConfetti();
+            }
+        } else if (finalCalculatedSGPA >= 6.75) {
+            classification = "FIRST CLASS";
+            tagColor = "#1f5f8b";
+            if (banner) banner.classList.remove("gold-glow");
+            if (verdictCard) {
+                verdictCard.className = "verdict-box verdict-avg";
+                verdictIcon.textContent = "📈";
+                verdictTitle.textContent = "Commendable First Class Performance!";
+                verdictMessage.textContent = "Well done! You have a solid grasp on your engineering curriculum. With a focused push on high-credit theory subjects in the upcoming exams, you are well on track to reach Distinction!";
+                verdictCard.style.display = "flex";
+            }
+            if (window.TKIET_AUDIO) {
+                TKIET_AUDIO.playAverageSound();
+            }
+        } else if (finalCalculatedSGPA >= 6.0) {
+            classification = "HIGHER SECOND CLASS";
+            tagColor = "#66571a";
+            if (banner) banner.classList.remove("gold-glow");
+            if (verdictCard) {
+                verdictCard.className = "verdict-box verdict-avg";
+                verdictIcon.textContent = "🎯";
+                verdictTitle.textContent = "Solid Foundation — Ready for the Next Leap!";
+                verdictMessage.textContent = "Good work! You've successfully cleared your courses. Target consistent daily study hours and practical revision to elevate your score to First Class!";
+                verdictCard.style.display = "flex";
+            }
+            if (window.TKIET_AUDIO) {
+                TKIET_AUDIO.playAverageSound();
+            }
+        } else {
+            classification = "SECOND CLASS";
+            tagColor = "#775522";
+            if (banner) banner.classList.remove("gold-glow");
+            if (verdictCard) {
+                verdictCard.className = "verdict-box verdict-somber";
+                verdictIcon.textContent = "💡";
+                verdictTitle.textContent = "Passed — Room for Upward Growth!";
+                verdictMessage.textContent = "You have cleared the semester, but there's immense unlocked potential in you. Work closely with teachers, practice previous year papers, and push for a higher score next term!";
+                verdictCard.style.display = "flex";
+            }
+            if (window.TKIET_AUDIO) {
+                TKIET_AUDIO.playSomberTone();
+            }
+        }
+
+        const tag = document.getElementById("classTag");
+        tag.textContent = classification;
+        tag.style.background = tagColor;
+        tag.style.color = "#ffffff";
+
+        document.getElementById("studentInfoText").innerHTML = `
+            <strong>Student:</strong> ${escapeHtml(studentName)} &nbsp;|&nbsp; 
+            <strong>PRN:</strong> ${escapeHtml(prn)} &nbsp;|&nbsp; 
+            <strong>Program:</strong> ${escapeHtml(dept.name)} &nbsp;|&nbsp; 
+            <strong>Term:</strong> ${escapeHtml(sem.name)}
+        `;
+
+        document.getElementById("reportTableBody").innerHTML = reportRows;
+
+        const resCard = document.getElementById("resultCard");
+        resCard.style.display = "block";
+        resCard.scrollIntoView({ behavior: "smooth" });
+
+        // Auto-save to Supabase if connected
+        const saveBadge = document.getElementById("supabaseSaveBadge");
+        if (typeof isSupabaseConfigured === "function" && isSupabaseConfigured()) {
+            const record = {
+                studentName,
+                prn,
+                department: dept.name,
+                semester: sem.name,
+                academicYear: document.getElementById("batchSelect").value,
+                totalCredits,
+                creditPoints: totalCreditPoints,
+                sgpa: parseFloat(finalCalculatedSGPA.toFixed(2)),
+                classification,
+                subjectsBreakdown
+            };
+
+            saveBadge.style.display = "block";
+            saveBadge.innerHTML = `☁️ <em>Saving record to Supabase database...</em>`;
+
+            saveStudentResultToSupabase(record).then(res => {
+                if (res.success) {
+                    saveBadge.style.background = "#eef8f0";
+                    saveBadge.style.color = "#206935";
+                    saveBadge.style.borderLeftColor = "#3ca55c";
+                    saveBadge.innerHTML = `☁️ <strong>Saved to Supabase:</strong> Result successfully stored in <code>student_results</code> table.`;
+                } else {
+                    saveBadge.style.background = "#fff4e5";
+                    saveBadge.style.color = "#9c5c16";
+                    saveBadge.style.borderLeftColor = "#f59e0b";
+                    saveBadge.innerHTML = `⚠️ <strong>Supabase Note:</strong> Result not synced (${res.error}). Verify table schema.`;
+                }
+            });
+        } else {
+            saveBadge.style.display = "none";
+        }
+    }
+
+    if (window.TKIET_AUDIO) {
+        TKIET_AUDIO.playSuspenseCountdown(countdownDuration, renderFinalResult);
     } else {
-        saveBadge.style.display = "none";
+        setTimeout(renderFinalResult, countdownDuration);
     }
 }
 
 function fillDemoMarks() {
+    if (window.TKIET_AUDIO) TKIET_AUDIO.playPop();
+
     const dept = SYLLABUS_DB[currentDeptKey];
     const yearObj = dept.years[currentYearKey];
     const sem = yearObj.semesters[currentSemKey];
@@ -1134,8 +1385,8 @@ function fillDemoMarks() {
             const eseMax = sub.eseMax || 60;
             const iseField = document.getElementById(`sub_${i}_ise`);
             const eseField = document.getElementById(`sub_${i}_ese`);
-            if (iseField) iseField.value = Math.floor(iseMax * 0.85);
-            if (eseField) eseField.value = Math.floor(eseMax * 0.82);
+            if (iseField) iseField.value = Math.floor(iseMax * 0.86);
+            if (eseField) eseField.value = Math.floor(eseMax * 0.84);
         } else {
             const labMax = sub.labMax || 100;
             const labField = document.getElementById(`sub_${i}_lab`);
@@ -1147,6 +1398,8 @@ function fillDemoMarks() {
 }
 
 function resetForm() {
+    if (window.TKIET_AUDIO) TKIET_AUDIO.playClick();
+
     document.getElementById("student").value = "";
     document.getElementById("prn").value = "";
     const dept = SYLLABUS_DB[currentDeptKey];
@@ -1163,6 +1416,10 @@ function resetForm() {
     });
 
     document.getElementById("resultCard").style.display = "none";
+    const banner = document.getElementById("sgpaBanner");
+    if (banner) banner.classList.remove("gold-glow");
+    const verdictCard = document.getElementById("verdictCard");
+    if (verdictCard) verdictCard.style.display = "none";
 }
 
 function scrollBackToEdit() {
