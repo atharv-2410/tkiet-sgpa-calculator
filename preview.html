@@ -43,11 +43,11 @@ body {
 }
 
 header {
-    background: #4a1818;
+    background: transparent;
     color: white;
-    padding: 18px 7%;
-    border-bottom: 4px solid #d9ad68;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    padding: 22px 7% 12px;
+    border-bottom: none;
+    box-shadow: none;
     position: relative;
     z-index: 10;
 }
@@ -63,31 +63,45 @@ header {
     width: auto;
     max-width: 140px;
     object-fit: contain;
-    background: #ffffff;
-    padding: 3px;
-    border-radius: 6px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 4px;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 10px rgba(217, 173, 104, 0.3);
+    border: 1px solid rgba(217, 173, 104, 0.4);
     flex-shrink: 0;
 }
 
 .college h2 {
-    font-size: 20px;
-    line-height: 1.4;
-    letter-spacing: 0.3px;
+    font-size: 21px;
+    line-height: 1.35;
+    letter-spacing: 0.4px;
     color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 242, 255, 0.15);
 }
 
-.college p {
+.college p:first-child {
     font-size: 12px;
-    color: #ead6b8;
+    color: #d9ad68;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+
+.college p:last-child {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 3px;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 nav {
-    background: rgba(10, 14, 28, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(10, 14, 28, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     padding: 12px 7%;
     border-bottom: 1px solid rgba(0, 242, 255, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
     font-size: 13px;
     color: #cbd5e1;
     font-weight: 600;
@@ -630,8 +644,9 @@ footer {
 }
 
 @media print {
-    header { background: #692c2c !important; color: white !important; }
-    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box, .modal-overlay {
+    header { background: transparent !important; color: #111 !important; }
+    .college h2, .college p { color: #111 !important; text-shadow: none !important; }
+    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box, .modal-overlay, #solarCanvas, #handStatusToast {
         display: none !important;
     }
     .result {
