@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Universal Academic SGPA Calculator for all B.Tech Engineering Students of TKIET Warananagar (First Year Humanities & Sciences to Final Year across all Departments).">
+<meta name="description" content="Universal Academic SGPA Calculator for all B.Tech Engineering Students of TKIET Warananagar (First Year Humanities & Sciences to Final Year across all Departments). Connected with Supabase cloud database.">
 <meta name="theme-color" content="#692c2c">
 
 <!-- Open Graph / Social Sharing -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="TKIET | Universal B.Tech SGPA Calculator">
-<meta property="og:description" content="Official autonomous credit-based SGPA Calculator for TKIET Warananagar across all engineering branches and semesters.">
+<meta property="og:description" content="Official autonomous credit-based SGPA Calculator for TKIET Warananagar with Supabase cloud results storage.">
 
 <!-- Favicon -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23692c2c%22 stroke=%22%23e8c68e%22 stroke-width=%224%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 font-family=%22Arial, sans-serif%22 font-weight=%22bold%22 fill=%22%23f5dba9%22 text-anchor=%22middle%22>T</text></svg>">
 
 <title>TKIET | Universal B.Tech SGPA Calculator</title>
 
-<!-- External Syllabus Database -->
+<!-- Supabase JS SDK & Configuration -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/syllabusData.js"></script>
+<script src="assets/supabaseConfig.js"></script>
 
 <style>
 * {
@@ -80,6 +82,49 @@ nav {
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.supabase-status-pill {
+    background: #e9f5ed;
+    color: #1b6336;
+    border: 1px solid #c2e2cc;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.supabase-status-pill:hover {
+    background: #d8edd0;
+}
+
+.supabase-status-pill.disconnected {
+    background: #fdf3e7;
+    color: #9c5c16;
+    border-color: #eed3b3;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2cb658;
+}
+
+.supabase-status-pill.disconnected .status-dot {
+    background: #e68523;
 }
 
 .portal-tag {
@@ -420,6 +465,28 @@ footer {
     line-height: 1.6;
 }
 
+/* Supabase Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: white;
+    max-width: 520px;
+    width: 100%;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    border-top: 5px solid #692c2c;
+}
+
 @media(max-width:768px) {
     .college { gap: 12px; }
     .college-logo { height: 52px; }
@@ -436,7 +503,7 @@ footer {
 
 @media print {
     header { background: #692c2c !important; color: white !important; }
-    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box {
+    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box, .modal-overlay {
         display: none !important;
     }
     .result {
@@ -464,14 +531,20 @@ footer {
 
 <nav>
     <div>HOME &nbsp;/&nbsp; ACADEMICS &nbsp;/&nbsp; UNIVERSAL B.TECH SGPA CALCULATOR</div>
-    <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
+    <div class="nav-right">
+        <div id="supabaseStatusPill" class="supabase-status-pill disconnected" onclick="openSupabaseModal()">
+            <span class="status-dot"></span>
+            <span id="supabaseStatusText">Connect Supabase</span>
+        </div>
+        <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
+    </div>
 </nav>
 
 <main class="container">
 
     <div class="heading">
         <h1>Universal Student SGPA Calculator</h1>
-        <p>Supports all B.Tech Engineering branches of TKIET Warananagar from First Year (Common Humanities & Sciences) to Final Year (Semester 1 to 8) as per official autonomous syllabus frameworks.</p>
+        <p>Supports all B.Tech Engineering branches of TKIET Warananagar from First Year (Common Humanities & Sciences) to Final Year (Semester 1 to 8). With integrated Supabase cloud storage for student calculation history.</p>
     </div>
 
     <!-- 01. Academic Selection System -->
@@ -513,7 +586,10 @@ footer {
 
     <!-- 02. Student Information -->
     <section class="card">
-        <h3>02. Student Details</h3>
+        <h3>
+            <span>02. Student Details</span>
+            <button type="button" onclick="openPrnLookupModal()" style="padding:4px 10px;font-size:11.5px;background:#eee5dc;color:#692c2c;border:none;border-radius:4px;cursor:pointer">🔍 Lookup Saved Results by PRN</button>
+        </h3>
         <div class="details">
             <div>
                 <label for="student">Student Full Name</label>
@@ -559,6 +635,8 @@ footer {
             <div class="class-tag" id="classTag">PASS</div>
         </div>
 
+        <div id="supabaseSaveBadge" style="display:none;background:#eef7ee;color:#1c6934;padding:9px 14px;border-radius:5px;font-size:12px;margin-bottom:14px;border-left:4px solid #3ca55c"></div>
+
         <h3>Official Student Grade Card Summary</h3>
         <p id="studentInfoText" style="color:#555;font-size:13px;margin-bottom:12px;line-height:1.5"></p>
 
@@ -602,6 +680,53 @@ footer {
 
 </main>
 
+<!-- Supabase Connection Modal -->
+<div id="supabaseModal" class="modal-overlay">
+    <div class="modal-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h3 style="color:#692c2c;font-size:17px">Connect Supabase Cloud Database</h3>
+            <button type="button" onclick="closeSupabaseModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888">&times;</button>
+        </div>
+        <p style="font-size:12.5px;color:#666;line-height:1.5;margin-bottom:14px">
+            Connect your Supabase project to automatically save student SGPA calculations to the <code>student_results</code> table and enable PRN-based historical lookup.
+        </p>
+
+        <div style="margin-bottom:12px">
+            <label for="modalSupabaseUrl">Supabase Project URL</label>
+            <input id="modalSupabaseUrl" placeholder="https://your-project.supabase.co">
+        </div>
+
+        <div style="margin-bottom:14px">
+            <label for="modalSupabaseKey">Supabase Anon Public API Key</label>
+            <input id="modalSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..." type="password">
+        </div>
+
+        <div id="modalConnMessage" style="display:none;font-size:12px;padding:8px;border-radius:4px;margin-bottom:12px"></div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" class="reset" style="padding:9px 16px;font-size:13px" onclick="closeSupabaseModal()">Cancel</button>
+            <button type="button" class="calculate" style="padding:9px 20px;font-size:13px;flex:none" onclick="handleSaveSupabaseConfig()">Save & Connect</button>
+        </div>
+    </div>
+</div>
+
+<!-- PRN Lookup Modal -->
+<div id="prnLookupModal" class="modal-overlay">
+    <div class="modal-content" style="max-width:650px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h3 style="color:#692c2c;font-size:17px">Lookup Saved Results from Supabase</h3>
+            <button type="button" onclick="closePrnLookupModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888">&times;</button>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+            <input id="searchPrnInput" placeholder="Enter PRN (e.g. 202201040001)" style="flex:1">
+            <button type="button" class="calculate" style="padding:9px 18px;flex:none;font-size:13px" onclick="handleSearchByPrn()">Search</button>
+        </div>
+
+        <div id="prnSearchResults" style="max-height:280px;overflow-y:auto;font-size:12px"></div>
+    </div>
+</div>
+
 <footer>
     <p><strong>SWVSM'S TATYASAHEB KORE INSTITUTE OF ENGINEERING & TECHNOLOGY (TKIET), WARANANAGAR</strong></p>
     <p>Approved by AICTE New Delhi | Autonomous Institute Affiliated to Warana University | Re-Accredited with 'A' Grade by NAAC</p>
@@ -611,14 +736,7 @@ footer {
 </footer>
 
 <script>
-// ============================================================================
-// Fallback check: if external assets/syllabusData.js failed to load
-// ============================================================================
-if (typeof SYLLABUS_DB === "undefined") {
-    console.error("SYLLABUS_DB not loaded from assets/syllabusData.js. Please ensure file exists.");
-}
-
-// Current state
+// Global state
 let currentDeptKey = "humanities";
 let currentYearKey = "fy";
 let currentSemKey = "sem1_groupA";
@@ -626,6 +744,128 @@ let currentSemKey = "sem1_groupA";
 function initApp() {
     populateDepartments();
     onDepartmentChange();
+    updateSupabaseStatusUI();
+}
+
+function updateSupabaseStatusUI() {
+    const pill = document.getElementById("supabaseStatusPill");
+    const text = document.getElementById("supabaseStatusText");
+    if (typeof isSupabaseConfigured === "function" && isSupabaseConfigured()) {
+        pill.className = "supabase-status-pill";
+        text.textContent = "Supabase Connected";
+    } else {
+        pill.className = "supabase-status-pill disconnected";
+        text.textContent = "Connect Supabase";
+    }
+}
+
+function openSupabaseModal() {
+    const modal = document.getElementById("supabaseModal");
+    const urlInput = document.getElementById("modalSupabaseUrl");
+    const keyInput = document.getElementById("modalSupabaseKey");
+    urlInput.value = localStorage.getItem("TKIET_SUPABASE_URL") || "";
+    keyInput.value = localStorage.getItem("TKIET_SUPABASE_ANON_KEY") || "";
+    modal.style.display = "flex";
+}
+
+function closeSupabaseModal() {
+    document.getElementById("supabaseModal").style.display = "none";
+}
+
+function handleSaveSupabaseConfig() {
+    const url = document.getElementById("modalSupabaseUrl").value.trim();
+    const key = document.getElementById("modalSupabaseKey").value.trim();
+    const msg = document.getElementById("modalConnMessage");
+
+    if (!url || !key) {
+        msg.style.display = "block";
+        msg.style.background = "#fff2f2";
+        msg.style.color = "#a32a2a";
+        msg.textContent = "Please provide both Supabase Project URL and Anon API Key.";
+        return;
+    }
+
+    if (typeof updateSupabaseCredentials === "function") {
+        const ok = updateSupabaseCredentials(url, key);
+        if (ok) {
+            msg.style.display = "block";
+            msg.style.background = "#eef8f0";
+            msg.style.color = "#206935";
+            msg.textContent = "Connected successfully to Supabase!";
+            updateSupabaseStatusUI();
+            setTimeout(closeSupabaseModal, 900);
+        } else {
+            msg.style.display = "block";
+            msg.style.background = "#fff2f2";
+            msg.style.color = "#a32a2a";
+            msg.textContent = "Failed to initialize Supabase client. Check your URL format.";
+        }
+    }
+}
+
+function openPrnLookupModal() {
+    const modal = document.getElementById("prnLookupModal");
+    modal.style.display = "flex";
+    const currentPrn = document.getElementById("prn").value.trim();
+    if (currentPrn) {
+        document.getElementById("searchPrnInput").value = currentPrn;
+        handleSearchByPrn();
+    }
+}
+
+function closePrnLookupModal() {
+    document.getElementById("prnLookupModal").style.display = "none";
+}
+
+async function handleSearchByPrn() {
+    const prn = document.getElementById("searchPrnInput").value.trim();
+    const resultsDiv = document.getElementById("prnSearchResults");
+
+    if (!prn) {
+        resultsDiv.innerHTML = `<div style="color:#b53d3d;padding:10px">Please enter a valid PRN number.</div>`;
+        return;
+    }
+
+    if (typeof isSupabaseConfigured !== "function" || !isSupabaseConfigured()) {
+        resultsDiv.innerHTML = `
+            <div style="background:#fff3e0;padding:12px;border-radius:5px;color:#915412">
+                <strong>Supabase not connected.</strong> Please click 'Connect Supabase' in the top right navbar to configure your database credentials first.
+            </div>
+        `;
+        return;
+    }
+
+    resultsDiv.innerHTML = `<div style="padding:10px;color:#666">Searching Supabase database for PRN: <strong>${prn}</strong>...</div>`;
+
+    const res = await fetchResultsByPrnFromSupabase(prn);
+    if (!res.success) {
+        resultsDiv.innerHTML = `<div style="color:#b53d3d;padding:10px">Error fetching results: ${res.error}</div>`;
+        return;
+    }
+
+    if (!res.data || res.data.length === 0) {
+        resultsDiv.innerHTML = `<div style="padding:10px;color:#777">No calculation records found for PRN <strong>${prn}</strong> in database.</div>`;
+        return;
+    }
+
+    let html = `<p style="margin-bottom:8px;color:#333">Found <strong>${res.data.length}</strong> calculation record(s):</p>`;
+    res.data.forEach((r, idx) => {
+        const dateStr = new Date(r.created_at).toLocaleString();
+        html += `
+            <div style="border:1px solid #ddd;border-radius:5px;padding:10px;margin-bottom:8px;background:#faf8f5">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <strong style="color:#692c2c">${r.student_name} (${r.prn})</strong>
+                    <span style="background:#692c2c;color:white;padding:2px 8px;border-radius:4px;font-weight:bold">${parseFloat(r.sgpa).toFixed(2)} SGPA</span>
+                </div>
+                <div style="color:#666;font-size:11.5px">
+                    ${r.department} | ${r.semester} | Credits: ${r.total_credits} | ${r.classification}
+                </div>
+                <div style="color:#888;font-size:10.5px;margin-top:3px">Saved on: ${dateStr}</div>
+            </div>
+        `;
+    });
+
+    resultsDiv.innerHTML = html;
 }
 
 function populateDepartments() {
@@ -644,7 +884,6 @@ function onDepartmentChange() {
     currentDeptKey = document.getElementById("deptSelect").value;
     const dept = SYLLABUS_DB[currentDeptKey];
 
-    // Populate batches
     const batchSelect = document.getElementById("batchSelect");
     batchSelect.innerHTML = "";
     (dept.batches || ["2026-27 (NEP)", "2025-26", "2024-25"]).forEach(b => {
@@ -654,7 +893,6 @@ function onDepartmentChange() {
         batchSelect.appendChild(opt);
     });
 
-    // Populate Years
     const yearSelect = document.getElementById("yearSelect");
     yearSelect.innerHTML = "";
     for (const [yKey, y] of Object.entries(dept.years)) {
@@ -667,9 +905,7 @@ function onDepartmentChange() {
     onYearChange();
 }
 
-function onBatchChange() {
-    // Keep batch selection
-}
+function onBatchChange() {}
 
 function onYearChange() {
     currentYearKey = document.getElementById("yearSelect").value;
@@ -695,7 +931,6 @@ function onSemesterChange() {
     const yearObj = dept.years[currentYearKey];
     const sem = yearObj.semesters[currentSemKey];
 
-    // Update notice box
     const notice = document.getElementById("curriculumNotice");
     if (dept.isFirstYear) {
         notice.innerHTML = `<strong>First Year Curriculum:</strong> Under the Department of Humanities and Sciences, First Year is common to all engineering branches. Group A (Physics group) and Group B (Chemistry group) cover standard foundational sciences, math, programming and engineering sciences.`;
@@ -703,11 +938,9 @@ function onSemesterChange() {
         notice.innerHTML = `<strong>${dept.name}:</strong> Showing official autonomous curriculum structure for ${sem.name} (${sem.totalCredits} Credits).`;
     }
 
-    // Update displays in Student card
     document.getElementById("displayDept").value = dept.name;
     document.getElementById("displayTerm").value = sem.name;
 
-    // Update stats
     document.getElementById("infoSubjects").textContent = sem.subjects.length;
     document.getElementById("infoCredits").textContent = sem.totalCredits;
 
@@ -813,6 +1046,7 @@ function calculateSGPA() {
     let earnedCredits = 0;
     let hasFail = false;
     let reportRows = "";
+    const subjectsBreakdown = [];
 
     for (let i = 0; i < subjects.length; i++) {
         const sub = subjects[i];
@@ -830,6 +1064,7 @@ function calculateSGPA() {
                     <td>-</td>
                 </tr>
             `;
+            subjectsBreakdown.push({ code: sub.code, name: sub.name, marks: "Audit", grade: "Satisfactory", credits: 0, points: 0 });
             continue;
         }
 
@@ -887,6 +1122,16 @@ function calculateSGPA() {
         const creditPoints = gradeObj.gp * sub.credits;
         totalCreditPoints += creditPoints;
         earnedCredits += sub.credits;
+
+        subjectsBreakdown.push({
+            code: sub.code,
+            name: subjectName,
+            marks: `${marks}/100`,
+            credits: sub.credits,
+            grade: gradeObj.grade,
+            gp: gradeObj.gp,
+            creditPoints
+        });
 
         reportRows += `
             <tr>
@@ -946,6 +1191,42 @@ function calculateSGPA() {
     const resCard = document.getElementById("resultCard");
     resCard.style.display = "block";
     resCard.scrollIntoView({ behavior: "smooth" });
+
+    // Auto-save to Supabase if connected
+    const saveBadge = document.getElementById("supabaseSaveBadge");
+    if (typeof isSupabaseConfigured === "function" && isSupabaseConfigured()) {
+        const record = {
+            studentName,
+            prn,
+            department: dept.name,
+            semester: sem.name,
+            academicYear: document.getElementById("batchSelect").value,
+            totalCredits,
+            creditPoints: totalCreditPoints,
+            sgpa: parseFloat(sgpa.toFixed(2)),
+            classification,
+            subjectsBreakdown
+        };
+
+        saveBadge.style.display = "block";
+        saveBadge.innerHTML = `☁️ <em>Saving record to Supabase database...</em>`;
+
+        saveStudentResultToSupabase(record).then(res => {
+            if (res.success) {
+                saveBadge.style.background = "#eef8f0";
+                saveBadge.style.color = "#206935";
+                saveBadge.style.borderLeftColor = "#3ca55c";
+                saveBadge.innerHTML = `☁️ <strong>Saved to Supabase:</strong> Result successfully stored in <code>student_results</code> table.`;
+            } else {
+                saveBadge.style.background = "#fff4e5";
+                saveBadge.style.color = "#9c5c16";
+                saveBadge.style.borderLeftColor = "#f59e0b";
+                saveBadge.innerHTML = `⚠️ <strong>Supabase Note:</strong> Result not synced (${res.error}). Verify table schema.`;
+            }
+        });
+    } else {
+        saveBadge.style.display = "none";
+    }
 }
 
 function fillDemoMarks() {

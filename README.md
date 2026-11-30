@@ -1,8 +1,8 @@
-# TKIET Universal B.Tech SGPA Calculator
+# TKIET Universal B.Tech SGPA Calculator (with Supabase Cloud)
 
 Official Academic SGPA (Semester Grade Point Average) calculator for students of **Tatyasaheb Kore Institute of Engineering & Technology (TKIET), Warananagar** (Autonomous, affiliated to Warana University).
 
-Built in accordance with the official **NEP 2020 Autonomous Curriculum Structures** and evaluation schemes.
+Built in accordance with the official **NEP 2020 Autonomous Curriculum Structures** and evaluation schemes, integrated with **Supabase** cloud database for saving and retrieving student calculation history.
 
 ---
 
@@ -28,19 +28,57 @@ The portal supports all engineering programs from First Year to Final Year (Seme
 
 ---
 
+## ⚡ Supabase Cloud Database Setup
+
+This project is connected with [Supabase](https://supabase.com/) for cloud persistence of calculated grade cards and instant historical lookup by PRN.
+
+### 1. Database Table Creation
+In your Supabase project dashboard, open the **SQL Editor**, click **New Query**, paste the contents of [`supabase_schema.sql`](supabase_schema.sql), and click **Run**:
+
+```sql
+CREATE TABLE IF NOT EXISTS public.student_results (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    student_name TEXT NOT NULL,
+    prn TEXT NOT NULL,
+    department TEXT NOT NULL,
+    semester TEXT NOT NULL,
+    academic_year TEXT,
+    total_credits NUMERIC NOT NULL,
+    credit_points NUMERIC NOT NULL,
+    sgpa NUMERIC NOT NULL,
+    classification TEXT,
+    subjects_breakdown JSONB
+);
+
+ALTER TABLE public.student_results ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous insert of student results"
+    ON public.student_results FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Allow anonymous read of student results"
+    ON public.student_results FOR SELECT USING (true);
+```
+
+### 2. Connect Your Project
+In the website navbar, click the **Connect Supabase** pill:
+- Enter your **Supabase Project URL** (e.g. `https://xyzcompany.supabase.co`).
+- Enter your **Supabase Anon API Key** (`eyJhbGciOi...`).
+- Click **Save & Connect**.
+*(Credentials are safely retained locally and can also be pre-configured in `assets/supabaseConfig.js`).*
+
+---
+
 ## 🎯 Key Features
 
 - **Department Selection Logic**:
   - First Year students select **Department of Humanities and Sciences** to access the common engineering curriculum (Group A/B or CSBS FY).
   - From Second Year (S.Y. / Semester 3) onwards, students select their specific engineering department.
-- **Official Autonomous Grading Rules**:
+- **Autonomous Credit & Grading Rules**:
   - Theory evaluation: In-Semester Exam (ISE / 40) + End-Semester Exam (ESE / 60).
   - Practical evaluation: Continuous Lab Assessment (out of 100).
-  - Grade Points ($GP$): $90+\to 10\,(O)$, $80-89\to 9\,(A+)$, $70-79\to 8\,(A)$, $60-69\to 7\,(B+)$, $50-59\to 6\,(B)$, $40-49\to 5\,(C)$, $<40\to 0\,(F)$.
   - **Audit Courses**: Excluded from credit sum and SGPA computation ($Credits = 0$).
-- **Formula**:
-  $$\text{SGPA} = \frac{\sum (\text{Credits}_i \times \text{Grade Point}_i)}{\sum \text{Credits}_i}$$
-- **Centralized Database**: `assets/syllabusData.js` provides a scalable structure (`Department` $\to$ `Batch` $\to$ `Year` $\to$ `Semester` $\to$ `Subjects`).
+- **PRN Lookup**: Retrieve and display all previously calculated results for any student PRN.
 - **Official Branding**: Official TKIET emblem, mobile-responsive layout, and print-ready marksheet format (`window.print()`).
 - **Zero Config Vercel Deployment**: Fully ready for instant hosting.
 
@@ -57,11 +95,6 @@ javac src/SGPACalculatorApp.java
 # Run
 java -cp src SGPACalculatorApp
 ```
-
-Choose from:
-- `1`: First Year (Department of Humanities and Sciences - Group A)
-- `2`: Computer Science & Business Systems (CSBS Sem V)
-- `3`: Computer Science & Engineering (CSE Sem V)
 
 ---
 
