@@ -592,16 +592,27 @@ td {
 }
 
 footer {
-    background: #3b1212;
-    border-top: 1px solid rgba(0, 242, 255, 0.2);
-    color: #cbd5e1;
+    background: transparent;
+    border-top: 1px solid rgba(0, 242, 255, 0.16);
+    color: #94a3b8;
     text-align: center;
-    padding: 24px;
+    padding: 30px 18px 36px;
     font-size: 12px;
     margin-top: 50px;
-    line-height: 1.6;
+    line-height: 1.7;
     position: relative;
     z-index: 10;
+}
+
+footer strong {
+    color: #e2e8f0;
+}
+
+footer a:hover {
+    color: #ffffff !important;
+    background: rgba(0, 242, 255, 0.2) !important;
+    border-color: #00f2ff !important;
+    box-shadow: 0 0 14px rgba(0, 242, 255, 0.45);
 }
 
 /* Supabase Modal Styles */
@@ -866,8 +877,14 @@ footer {
 <footer>
     <p><strong>SWVSM'S TATYASAHEB KORE INSTITUTE OF ENGINEERING & TECHNOLOGY (TKIET), WARANANAGAR</strong></p>
     <p>Approved by AICTE New Delhi | Autonomous Institute Affiliated to Warana University | Re-Accredited with 'A' Grade by NAAC</p>
-    <p style="margin-top:6px;font-size:11px;color:#d3c2aa">
+    <p style="margin-top:6px;font-size:11px;color:#94a3b8">
         This is a student academic tool compliant with TKIET Autonomous credit rules. Excludes non-credit and audit courses from SGPA computation.
+    </p>
+    <p style="margin-top:14px;font-size:12.5px;letter-spacing:0.3px">
+        <a href="https://iedc-tkiet.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#00f2ff;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;padding:5px 14px;border-radius:14px;background:rgba(0,242,255,0.08);border:1px solid rgba(0,242,255,0.25)">
+            <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span>Designed by IEDC TKIET</span>
+        </a>
     </p>
 </footer>
 
