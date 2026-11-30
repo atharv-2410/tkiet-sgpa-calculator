@@ -1,0 +1,12 @@
+# Compiled Java class files
+*.class
+bin/
+
+# Vercel
+.vercel
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
