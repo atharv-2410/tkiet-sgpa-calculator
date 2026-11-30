@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Universal Academic SGPA Calculator for all B.Tech Engineering Students of TKIET Warananagar (First Year Humanities & Sciences to Final Year across all Departments). Connected with Supabase cloud database.">
-<meta name="theme-color" content="#692c2c">
+<meta name="theme-color" content="#174A7E">
 
 <!-- Open Graph / Social Sharing -->
 <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
 <meta property="og:description" content="Official autonomous credit-based SGPA Calculator for TKIET Warananagar with Supabase cloud results storage.">
 
 <!-- Favicon -->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23692c2c%22 stroke=%22%23e8c68e%22 stroke-width=%224%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 font-family=%22Arial, sans-serif%22 font-weight=%22bold%22 fill=%22%23f5dba9%22 text-anchor=%22middle%22>T</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23174A7E%22 stroke=%22%23718096%22 stroke-width=%224%22/><text x=%2250%22 y=%2265%22 font-size=%2250%22 font-family=%22Arial, sans-serif%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>T</text></svg>">
 
 <title>TKIET | Universal B.Tech SGPA Calculator</title>
 
@@ -22,34 +22,170 @@
 <script src="assets/supabaseConfig.js"></script>
 <script src="assets/soundEngine.js"></script>
 
-<!-- Three.js 3D Engine & Layout-Aware Interactive Solar System -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="assets/solarSystem.js"></script>
-
 <style>
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
-    background: #060814;
-    color: #e2e8f0;
+    background: #F4F7FA;
+    color: #2D3748;
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
 }
 
+/* Ambient Moving Blue-Grey Gradient Waves */
+.ambient-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #F4F7FA;
+}
+
+.ambient-wave {
+    position: absolute;
+    width: 220%;
+    height: 220%;
+    top: -60%;
+    left: -60%;
+    background: 
+        radial-gradient(ellipse at 25% 30%, rgba(23, 74, 126, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 65%, rgba(113, 128, 150, 0.09) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 85%, rgba(43, 108, 176, 0.06) 0%, transparent 52%),
+        radial-gradient(ellipse at 80% 20%, rgba(23, 74, 126, 0.05) 0%, transparent 50%);
+    animation: waveDrift 36s ease-in-out infinite alternate;
+}
+
+@keyframes waveDrift {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate(-3%, 3%) rotate(2.5deg) scale(1.03);
+    }
+    100% {
+        transform: translate(3%, -3%) rotate(-2deg) scale(1.02);
+    }
+}
+
+/* Soft Floating Abstract Shapes with Very Low Opacity */
+.floating-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(65px);
+    pointer-events: none;
+}
+
+.shape-1 {
+    width: 480px;
+    height: 480px;
+    top: 6%;
+    left: 6%;
+    background: rgba(23, 74, 126, 0.075);
+    animation: floatShape1 30s ease-in-out infinite alternate;
+}
+
+.shape-2 {
+    width: 520px;
+    height: 520px;
+    bottom: 10%;
+    right: 8%;
+    background: rgba(113, 128, 150, 0.085);
+    animation: floatShape2 36s ease-in-out infinite alternate;
+}
+
+.shape-3 {
+    width: 380px;
+    height: 380px;
+    top: 48%;
+    right: 18%;
+    background: rgba(43, 108, 176, 0.065);
+    animation: floatShape3 32s ease-in-out infinite alternate;
+}
+
+.shape-4 {
+    width: 360px;
+    height: 360px;
+    bottom: 25%;
+    left: 12%;
+    background: rgba(113, 128, 150, 0.06);
+    animation: floatShape1 34s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes floatShape1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -35px) scale(1.06); }
+    100% { transform: translate(-30px, 35px) scale(0.96); }
+}
+
+@keyframes floatShape2 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-45px, 35px) scale(1.08); }
+    100% { transform: translate(35px, -30px) scale(0.95); }
+}
+
+@keyframes floatShape3 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-30px, -40px) scale(1.05); }
+    100% { transform: translate(30px, 25px) scale(0.98); }
+}
+
+/* Soft Desktop Cursor-Following Light */
+.cursor-light {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(550px circle at var(--cursor-x, 50vw) var(--cursor-y, 50vh), rgba(23, 74, 126, 0.06), transparent 70%);
+    transition: opacity 0.3s ease;
+}
+
+/* Header & Gentle Animated Lighting */
 header {
-    background: transparent;
-    color: white;
-    padding: 22px 7% 12px;
-    border-bottom: none;
-    box-shadow: none;
+    background: linear-gradient(135deg, #174A7E 0%, #1e5894 50%, #174A7E 100%);
+    background-size: 200% 200%;
+    animation: headerShimmer 16s ease-in-out infinite alternate;
+    color: #FFFFFF;
+    padding: 22px 7% 16px;
+    border-bottom: 3px solid #718096;
+    box-shadow: 0 4px 20px rgba(23, 74, 126, 0.15);
     position: relative;
     z-index: 10;
+    overflow: hidden;
+}
+
+header::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+    animation: headerLightSweep 14s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+}
+
+@keyframes headerShimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+@keyframes headerLightSweep {
+    0%, 35% { left: -100%; }
+    65%, 100% { left: 200%; }
 }
 
 .college {
@@ -63,11 +199,11 @@ header {
     width: auto;
     max-width: 140px;
     object-fit: contain;
-    background: rgba(255, 255, 255, 0.95);
-    padding: 4px;
+    background: #FFFFFF;
+    padding: 5px;
     border-radius: 8px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 10px rgba(217, 173, 104, 0.3);
-    border: 1px solid rgba(217, 173, 104, 0.4);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     flex-shrink: 0;
 }
 
@@ -75,35 +211,30 @@ header {
     font-size: 21px;
     line-height: 1.35;
     letter-spacing: 0.4px;
-    color: #ffffff;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 242, 255, 0.15);
+    color: #FFFFFF;
+    font-weight: 700;
 }
 
 .college p:first-child {
     font-size: 12px;
-    color: #d9ad68;
+    color: #E2E8F0;
     letter-spacing: 0.5px;
     font-weight: 600;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 .college p:last-child {
     font-size: 11.5px;
-    color: #94a3b8;
+    color: #CBD5E0;
     margin-top: 3px;
     letter-spacing: 0.3px;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 nav {
-    background: rgba(10, 14, 28, 0.65);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: #FFFFFF;
     padding: 12px 7%;
-    border-bottom: 1px solid rgba(0, 242, 255, 0.18);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid #E2E8F0;
     font-size: 13px;
-    color: #cbd5e1;
+    color: #718096;
     font-weight: 600;
     display: flex;
     justify-content: space-between;
@@ -112,6 +243,7 @@ nav {
     gap: 8px;
     position: relative;
     z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .nav-right {
@@ -122,10 +254,10 @@ nav {
 }
 
 .portal-tag {
-    background: rgba(0, 242, 255, 0.12);
-    color: #00f2ff;
-    border: 1px solid rgba(0, 242, 255, 0.3);
-    padding: 4px 10px;
+    background: rgba(23, 74, 126, 0.08);
+    color: #174A7E;
+    border: 1px solid rgba(23, 74, 126, 0.22);
+    padding: 4px 12px;
     border-radius: 12px;
     font-size: 11px;
     font-weight: 600;
@@ -144,17 +276,17 @@ nav {
 }
 
 .heading h1 {
-    color: #ffffff;
+    color: #174A7E;
     font-size: 27px;
     margin-bottom: 6px;
     letter-spacing: 0.3px;
-    text-shadow: 0 0 16px rgba(0, 242, 255, 0.25);
+    font-weight: 700;
 }
 
 .heading p {
-    color: #94a3b8;
-    font-size: 13px;
-    line-height: 1.5;
+    color: #718096;
+    font-size: 13.5px;
+    line-height: 1.55;
 }
 
 .info-cards {
@@ -165,24 +297,29 @@ nav {
 }
 
 .info-card {
-    background: rgba(13, 19, 36, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: #FFFFFF;
     padding: 16px;
-    border: 1px solid rgba(0, 242, 255, 0.2);
+    border: 1px solid #E2E8F0;
     border-radius: 8px;
     text-align: center;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 16px rgba(23, 74, 126, 0.04);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(23, 74, 126, 0.08);
+    border-color: #CBD5E0;
 }
 
 .info-card h2 {
-    color: #00f2ff;
-    font-size: 23px;
-    text-shadow: 0 0 10px rgba(0, 242, 255, 0.35);
+    color: #174A7E;
+    font-size: 24px;
+    font-weight: 700;
 }
 
 .info-card p {
-    color: #94a3b8;
+    color: #718096;
     font-size: 11px;
     margin-top: 4px;
     text-transform: uppercase;
@@ -190,24 +327,30 @@ nav {
 }
 
 .card {
-    background: rgba(13, 19, 36, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(0, 242, 255, 0.2);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 22px;
     margin-bottom: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 4px 18px rgba(23, 74, 126, 0.05);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 26px rgba(23, 74, 126, 0.09);
+    border-color: #CBD5E0;
 }
 
 .card h3 {
-    color: #f1f5f9;
+    color: #174A7E;
     margin-bottom: 16px;
     font-size: 17px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid #EDF2F7;
     padding-bottom: 10px;
 }
 
@@ -222,39 +365,42 @@ label {
     font-weight: 600;
     display: block;
     margin-bottom: 6px;
-    color: #cbd5e1;
+    color: #4A5568;
 }
 
 select, input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid rgba(0, 242, 255, 0.25);
+    border: 1px solid #CBD5E0;
     border-radius: 6px;
     outline: none;
     font-size: 13.5px;
-    background: rgba(7, 11, 22, 0.9);
-    color: #ffffff;
-    transition: all 0.2s;
+    background: #FFFFFF;
+    color: #2D3748;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 select:focus, input:focus {
-    border-color: #00f2ff;
-    box-shadow: 0 0 12px rgba(0, 242, 255, 0.35);
+    border-color: #174A7E;
+    box-shadow: 0 0 0 3px rgba(23, 74, 126, 0.14);
 }
 
 select option {
-    background: #0d1324;
-    color: #ffffff;
+    background: #FFFFFF;
+    color: #2D3748;
 }
 
 .notice-box {
-    background: rgba(16, 24, 46, 0.9);
-    border-left: 4px solid #00f2ff;
-    padding: 11px 15px;
+    background: #F0F4F8;
+    border-left: 4px solid #174A7E;
+    padding: 12px 16px;
     font-size: 12.5px;
-    color: #94a3b8;
+    color: #2D3748;
     margin-top: 14px;
     border-radius: 0 6px 6px 0;
+    border-top: 1px solid #E2E8F0;
+    border-right: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 .details {
@@ -263,17 +409,36 @@ select option {
     gap: 16px;
 }
 
+#subjectsContainer {
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+@keyframes fadeInSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .subject-item {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid #E2E8F0;
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 14px;
-    background: rgba(10, 15, 30, 0.88);
-    transition: border-color 0.2s;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    animation: fadeInSlide 0.28s ease-out forwards;
 }
 
 .subject-item:hover {
-    border-color: rgba(0, 242, 255, 0.35);
+    border-color: #CBD5E0;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(23, 74, 126, 0.06);
 }
 
 .subject-header {
@@ -287,15 +452,15 @@ select option {
 
 .subject-title {
     font-size: 14px;
-    font-weight: bold;
-    color: #ffffff;
+    font-weight: 700;
+    color: #174A7E;
 }
 
 .subject-meta {
     font-size: 11px;
-    background: rgba(0, 242, 255, 0.12);
-    color: #38bdf8;
-    border: 1px solid rgba(0, 242, 255, 0.25);
+    background: rgba(23, 74, 126, 0.08);
+    color: #174A7E;
+    border: 1px solid rgba(23, 74, 126, 0.22);
     padding: 3px 8px;
     border-radius: 4px;
     font-weight: 600;
@@ -305,7 +470,7 @@ select option {
 .subject-code-tag {
     display: inline-block;
     font-size: 11px;
-    color: #94a3b8;
+    color: #718096;
     margin-top: 3px;
     font-family: monospace;
 }
@@ -325,9 +490,9 @@ select option {
 }
 
 .audit-badge {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #065f46;
     padding: 8px 12px;
     border-radius: 5px;
     font-size: 12px;
@@ -350,7 +515,7 @@ button {
     cursor: pointer;
     font-weight: bold;
     font-size: 14px;
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -359,11 +524,11 @@ button {
 }
 
 button:hover {
-    transform: translateY(-2px) scale(1.02);
+    transform: translateY(-2px);
 }
 
 button:active {
-    transform: translateY(1px) scale(0.97);
+    transform: translateY(1px);
 }
 
 .btn-icon {
@@ -385,7 +550,7 @@ button:active {
     height: 14px;
     border: 2px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
-    border-top-color: #ffffff;
+    border-top-color: #FFFFFF;
     animation: spinRing 0.7s linear infinite;
     vertical-align: middle;
 }
@@ -395,52 +560,58 @@ button:active {
 }
 
 button:hover .btn-icon {
-    transform: scale(1.15);
+    transform: scale(1.1);
 }
 
 .pulse-btn {
-    animation: calculatePulse 2.4s infinite ease-in-out;
+    animation: calculatePulse 3s infinite ease-in-out;
 }
 
 @keyframes calculatePulse {
     0%, 100% {
-        box-shadow: 0 4px 14px rgba(105, 44, 44, 0.35);
+        box-shadow: 0 4px 14px rgba(23, 74, 126, 0.2);
     }
     50% {
-        box-shadow: 0 4px 22px rgba(217, 173, 104, 0.75);
+        box-shadow: 0 4px 22px rgba(43, 108, 176, 0.45);
     }
 }
 
 .calculate {
-    background: #692c2c;
-    color: white;
+    background: #174A7E;
+    color: #FFFFFF;
     flex: 2;
+    box-shadow: 0 4px 14px rgba(23, 74, 126, 0.2);
 }
 
 .calculate:hover {
-    background: #4d2020;
-    box-shadow: 0 6px 18px rgba(105, 44, 44, 0.35);
+    background: #113861;
+    box-shadow: 0 6px 20px rgba(23, 74, 126, 0.32);
 }
 
 .demo-btn {
-    background: #eadecc;
-    color: #692c2c;
+    background: #EDF2F7;
+    color: #174A7E;
+    border: 1px solid #CBD5E0;
     flex: 1;
 }
 
 .demo-btn:hover {
-    background: #d8c7b0;
-    box-shadow: 0 4px 12px rgba(105, 44, 44, 0.15);
+    background: #E2E8F0;
+    border-color: #718096;
+    box-shadow: 0 4px 12px rgba(23, 74, 126, 0.08);
 }
 
 .reset {
-    background: #ece8e3;
-    color: #444;
+    background: #F8FAFC;
+    color: #718096;
+    border: 1px solid #E2E8F0;
 }
 
 .reset:hover {
-    background: #ded7cf;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    background: #EDF2F7;
+    color: #2D3748;
+    border-color: #CBD5E0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 /* Verdict Feedback Box */
@@ -451,86 +622,89 @@ button:hover .btn-icon {
     padding: 16px 20px;
     border-radius: 8px;
     margin-bottom: 20px;
-    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .verdict-good {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-left: 6px solid #16a34a;
-    color: #14532d;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-left: 6px solid #16A34A;
+    color: #14532D;
 }
 
 .verdict-avg {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-left: 6px solid #0284c7;
-    color: #0c4a6e;
+    background: #F0F7FF;
+    border: 1px solid #BAE6FD;
+    border-left: 6px solid #174A7E;
+    color: #0C4A6E;
 }
 
 .verdict-somber {
-    background: #fffbeb;
-    border: 1px solid #fef3c7;
-    border-left: 6px solid #d97706;
-    color: #78350f;
+    background: #FFFBEB;
+    border: 1px solid #FEF3C7;
+    border-left: 6px solid #D97706;
+    color: #78350F;
 }
 
 @keyframes popIn {
-    0% { transform: scale(0.92); opacity: 0; }
+    0% { transform: scale(0.95); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 
-/* Gold glow for distinction */
-@keyframes goldenGlow {
-    0%, 100% { box-shadow: 0 0 14px rgba(217, 173, 104, 0.4); }
-    50% { box-shadow: 0 0 28px rgba(217, 173, 104, 0.95); }
-}
-
-.gold-glow {
-    animation: goldenGlow 1.8s infinite alternate ease-in-out;
+/* Subtle Animated Blue Glow on Result Banner */
+@keyframes subtleBlueGlow {
+    0% {
+        box-shadow: 0 8px 24px rgba(23, 74, 126, 0.2), 0 0 12px rgba(43, 108, 176, 0.15);
+    }
+    100% {
+        box-shadow: 0 12px 32px rgba(23, 74, 126, 0.35), 0 0 24px rgba(43, 108, 176, 0.35);
+    }
 }
 
 .result {
     display: none;
-    background: rgba(13, 19, 36, 0.94);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(0, 242, 255, 0.28);
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 25px;
     margin-top: 25px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 10px 36px rgba(23, 74, 126, 0.08);
+    animation: fadeInSlide 0.35s ease-out forwards;
 }
 
 .sgpa-banner {
-    background: linear-gradient(135deg, #531f1f, #331212);
-    color: white;
+    background: linear-gradient(135deg, #174A7E 0%, #10355a 100%);
+    color: #FFFFFF;
     text-align: center;
-    padding: 24px;
-    border-radius: 8px;
+    padding: 26px 20px;
+    border-radius: 10px;
     margin-bottom: 22px;
-    border-bottom: 4px solid #d9ad68;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    border-bottom: 4px solid #718096;
+    box-shadow: 0 8px 24px rgba(23, 74, 126, 0.22);
+    animation: subtleBlueGlow 4s ease-in-out infinite alternate;
 }
 
 .sgpa-banner h1 {
-    font-size: 44px;
+    font-size: 46px;
     margin: 8px 0;
     letter-spacing: 0.5px;
-    color: #ffffff;
-    text-shadow: 0 0 15px rgba(217, 173, 104, 0.5);
+    color: #FFFFFF;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .class-tag {
     display: inline-block;
     margin-top: 8px;
-    background: #f5dba9;
-    color: #532222;
-    padding: 4px 14px;
-    border-radius: 12px;
+    background: #FFFFFF;
+    color: #174A7E;
+    padding: 5px 16px;
+    border-radius: 14px;
     font-size: 12px;
     font-weight: bold;
     letter-spacing: 0.5px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 table {
@@ -538,23 +712,36 @@ table {
     border-collapse: collapse;
     margin-top: 16px;
     font-size: 12.5px;
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 th, td {
-    padding: 10px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 11px 10px;
+    border: 1px solid #E2E8F0;
     text-align: center;
 }
 
 th {
-    background: rgba(20, 28, 56, 0.98);
-    color: #00f2ff;
+    background: #174A7E;
+    color: #FFFFFF;
     font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
 }
 
 td {
-    background: rgba(10, 15, 30, 0.75);
-    color: #f1f5f9;
+    background: #FFFFFF;
+    color: #2D3748;
+    transition: background-color 0.2s ease;
+}
+
+tr:nth-child(even) td {
+    background: #F8FAFC;
+}
+
+tr:hover td {
+    background: #F1F5F9;
 }
 
 .sub-name-cell {
@@ -567,21 +754,22 @@ td {
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     margin-top: 20px;
-    padding: 15px;
-    background: rgba(10, 15, 30, 0.9);
-    border: 1px solid rgba(0, 242, 255, 0.25);
-    border-radius: 6px;
+    padding: 16px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
 }
 
 .summary-stats div h4 {
-    color: #00f2ff;
-    font-size: 16px;
+    color: #174A7E;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .summary-stats div p {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-top: 2px;
+    font-size: 11.5px;
+    color: #718096;
+    margin-top: 3px;
 }
 
 .actions {
@@ -593,8 +781,8 @@ td {
 
 footer {
     background: transparent;
-    border-top: 1px solid rgba(0, 242, 255, 0.16);
-    color: #94a3b8;
+    border-top: 1px solid #E2E8F0;
+    color: #718096;
     text-align: center;
     padding: 30px 18px 36px;
     font-size: 12px;
@@ -605,14 +793,14 @@ footer {
 }
 
 footer strong {
-    color: #e2e8f0;
+    color: #2D3748;
 }
 
 footer a:hover {
-    color: #ffffff !important;
-    background: rgba(0, 242, 255, 0.2) !important;
-    border-color: #00f2ff !important;
-    box-shadow: 0 0 14px rgba(0, 242, 255, 0.45);
+    color: #113861 !important;
+    background: rgba(23, 74, 126, 0.14) !important;
+    border-color: #174A7E !important;
+    box-shadow: 0 4px 12px rgba(23, 74, 126, 0.12) !important;
 }
 
 /* Supabase Modal Styles */
@@ -620,8 +808,9 @@ footer a:hover {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 9999;
     align-items: center;
     justify-content: center;
@@ -629,15 +818,16 @@ footer a:hover {
 }
 
 .modal-content {
-    background: #0b1021;
-    color: #f1f5f9;
-    border: 1px solid rgba(0, 242, 255, 0.35);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
-    border-top: 5px solid #692c2c;
-    border-radius: 8px;
+    background: #FFFFFF;
+    color: #2D3748;
+    border: 1px solid #CBD5E0;
+    box-shadow: 0 16px 40px rgba(23, 74, 126, 0.16);
+    border-top: 5px solid #174A7E;
+    border-radius: 10px;
     padding: 24px;
     max-width: 520px;
     width: 100%;
+    animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media(max-width:768px) {
@@ -650,33 +840,62 @@ footer a:hover {
     .card { padding: 16px; }
     .heading h1 { font-size: 22px; }
     table { font-size: 11px; }
-    th, td { padding: 7px 4px; }
+    th, td { padding: 8px 5px; }
     .summary-stats { grid-template-columns: 1fr; gap: 8px; }
 }
 
+/* Respect Reduced Motion Accessibility Settings */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .ambient-wave, .floating-shape, .cursor-light {
+        display: none !important;
+    }
+    .pulse-btn, .sgpa-banner, header, header::after {
+        animation: none !important;
+    }
+}
+
+@media (hover: none) {
+    .cursor-light {
+        display: none !important;
+    }
+}
+
 @media print {
-    header { background: transparent !important; color: #111 !important; }
-    .college h2, .college p { color: #111 !important; text-shadow: none !important; }
-    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box, .modal-overlay, #solarCanvas, #handStatusToast {
+    header { background: #174A7E !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .college h2, .college p { color: #FFFFFF !important; text-shadow: none !important; }
+    nav, footer, .btn-group, .actions, .card, .heading, .info-cards, .notice-box, .modal-overlay, .ambient-background, .cursor-light {
         display: none !important;
     }
     .result {
         display: block !important;
         border: none !important;
         padding: 0 !important;
+        box-shadow: none !important;
     }
-    body { background: white !important; }
+    body { background: white !important; color: #000 !important; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- Layout-Aware Interactive 3D Solar System Canvas -->
-<canvas id="solarCanvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0;"></canvas>
+<!-- Ambient Moving Blue-Grey Gradient Waves & Soft Floating Abstract Shapes -->
+<div class="ambient-background" aria-hidden="true">
+    <div class="ambient-wave"></div>
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+</div>
 
-<!-- Hand Tracking Status Toast -->
-<div id="handStatusToast" style="display:none;position:fixed;bottom:24px;right:24px;z-index:99999;background:rgba(10,15,30,0.95);border:1px solid #00f2ff;color:#ffffff;padding:11px 18px;border-radius:8px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,0.6);backdrop-filter:blur(10px)"></div>
+<!-- Soft Desktop Cursor-Following Light Overlay -->
+<div class="cursor-light" aria-hidden="true"></div>
 
 <header>
     <div class="college">
@@ -692,11 +911,7 @@ footer a:hover {
 <nav>
     <div>HOME &nbsp;/&nbsp; ACADEMICS &nbsp;/&nbsp; UNIVERSAL B.TECH SGPA CALCULATOR</div>
     <div class="nav-right">
-        <button type="button" id="handToggleBtn" onclick="handleHandControlToggle()" style="background:rgba(0, 242, 255, 0.1);color:#00f2ff;border:1px solid rgba(0, 242, 255, 0.35);padding:5px 12px;border-radius:14px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px">
-            <span id="handIcon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg></span>
-            <span id="handText">Hand Control: OFF</span>
-        </button>
-        <button type="button" id="audioToggleBtn" onclick="toggleAudio()" style="background:rgba(217, 173, 104, 0.12);color:#d9ad68;border:1px solid rgba(217, 173, 104, 0.35);padding:5px 12px;border-radius:14px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px">
+        <button type="button" id="audioToggleBtn" onclick="toggleAudio()" style="background:rgba(23, 74, 126, 0.08);color:#174A7E;border:1px solid rgba(23, 74, 126, 0.25);padding:6px 14px;border-radius:14px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s">
             <span id="audioIcon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></span> <span id="audioText">Sound: ON</span>
         </button>
         <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
@@ -751,7 +966,7 @@ footer a:hover {
     <section class="card">
         <h3>
             <span>02. Student Details</span>
-            <button type="button" onclick="openPrnLookupModal()" style="padding:5px 12px;font-size:11.5px;background:#eee5dc;color:#692c2c;border:none;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+            <button type="button" onclick="openPrnLookupModal()" style="padding:6px 14px;font-size:11.5px;background:#EDF2F7;color:#174A7E;border:1px solid #CBD5E0;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;transition:all 0.2s">
                 <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 <span>Lookup Saved Results by PRN</span>
             </button>
@@ -767,11 +982,11 @@ footer a:hover {
             </div>
             <div>
                 <label>Selected Department</label>
-                <input id="displayDept" value="" disabled style="background:#f4f1ec;color:#555">
+                <input id="displayDept" value="" disabled style="background:#F8FAFC;color:#4A5568;border-color:#E2E8F0">
             </div>
             <div>
                 <label>Selected Academic Term</label>
-                <input id="displayTerm" value="" disabled style="background:#f4f1ec;color:#555">
+                <input id="displayTerm" value="" disabled style="background:#F8FAFC;color:#4A5568;border-color:#E2E8F0">
             </div>
         </div>
     </section>
@@ -840,7 +1055,7 @@ footer a:hover {
             </div>
             <div>
                 <h4>Total Credit Points: <span id="statPoints">0</span></h4>
-                <p>Sum of (Credits Ã— Grade Points)</p>
+                <p>Sum of (Credits × Grade Points)</p>
             </div>
             <div>
                 <h4>Final SGPA: <span id="statSGPA">0.00</span></h4>
@@ -861,7 +1076,7 @@ footer a:hover {
 <div id="prnLookupModal" class="modal-overlay">
     <div class="modal-content" style="max-width:650px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-            <h3 style="color:#692c2c;font-size:17px">Lookup Saved Results from Supabase</h3>
+            <h3 style="color:#174A7E;font-size:17px">Lookup Saved Results from Supabase</h3>
             <button type="button" onclick="closePrnLookupModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888">&times;</button>
         </div>
 
@@ -881,9 +1096,9 @@ footer a:hover {
         This is a student academic tool compliant with TKIET Autonomous credit rules. Excludes non-credit and audit courses from SGPA computation.
     </p>
     <p style="margin-top:14px;font-size:12.5px;letter-spacing:0.3px">
-        <a href="https://iedc-tkiet.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#00f2ff;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s;padding:5px 14px;border-radius:14px;background:rgba(0,242,255,0.08);border:1px solid rgba(0,242,255,0.25)">
+        <a href="https://iedc-tkiet.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#174A7E;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all 0.25s;padding:6px 16px;border-radius:14px;background:rgba(23,74,126,0.08);border:1px solid rgba(23,74,126,0.22);box-shadow:0 2px 6px rgba(23,74,126,0.04)">
             <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            <span>Designed by IEDC TKIET</span>
+            <span>Designed by Atharv</span>
         </a>
     </p>
 </footer>
@@ -929,38 +1144,12 @@ function toggleAudio() {
     }
 }
 
-function handleHandControlToggle() {
-    if (!window.TKIET_SOLAR) return;
-    const btn = document.getElementById("handToggleBtn");
-    const text = document.getElementById("handText");
-    const toast = document.getElementById("handStatusToast");
-
-    function showToast(msg) {
-        if (!toast) return;
-        toast.textContent = msg;
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 4500);
-    }
-
-    if (TKIET_SOLAR.isHandControlActive()) {
-        TKIET_SOLAR.toggleHandControl((active, msg) => {
-            if (text) text.textContent = "Hand Control: OFF";
-            if (btn) btn.style.background = "rgba(0, 242, 255, 0.1)";
-            showToast(msg);
-        });
-    } else {
-        if (text) text.textContent = "Requesting Camera...";
-        TKIET_SOLAR.toggleHandControl((active, msg) => {
-            if (active) {
-                if (text) text.textContent = "Hand Control: ON";
-                if (btn) btn.style.background = "rgba(0, 242, 255, 0.28)";
-            } else {
-                if (text) text.textContent = "Hand Control: OFF";
-                if (btn) btn.style.background = "rgba(0, 242, 255, 0.1)";
-            }
-            showToast(msg);
-        });
-    }
+// Soft desktop cursor-following light effect
+if (window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('mousemove', (e) => {
+        document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+        document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+    }, { passive: true });
 }
 
 function updateAudioButtonUI(muted) {
@@ -1027,10 +1216,10 @@ async function handleSearchByPrn() {
     res.data.forEach((r, idx) => {
         const dateStr = new Date(r.created_at).toLocaleString();
         html += `
-            <div style="border:1px solid #ddd;border-radius:5px;padding:10px;margin-bottom:8px;background:#faf8f5">
+            <div style="border:1px solid #E2E8F0;border-radius:6px;padding:12px;margin-bottom:8px;background:#F8FAFC;box-shadow:0 2px 6px rgba(0,0,0,0.02)">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                    <strong style="color:#692c2c">${escapeHtml(r.student_name)} (${escapeHtml(r.prn)})</strong>
-                    <span style="background:#692c2c;color:white;padding:2px 8px;border-radius:4px;font-weight:bold">${parseFloat(r.sgpa).toFixed(2)} SGPA</span>
+                    <strong style="color:#174A7E">${escapeHtml(r.student_name)} (${escapeHtml(r.prn)})</strong>
+                    <span style="background:#174A7E;color:white;padding:3px 10px;border-radius:12px;font-weight:bold;font-size:12px">${parseFloat(r.sgpa).toFixed(2)} SGPA</span>
                 </div>
                 <div style="color:#666;font-size:11.5px">
                     ${escapeHtml(r.department)} | ${escapeHtml(r.semester)} | Credits: ${Number(r.total_credits)} | ${escapeHtml(r.classification)}
@@ -1130,6 +1319,7 @@ function renderSubjects(subjects) {
         const div = document.createElement("div");
         div.className = "subject-item";
         div.id = `sub_block_${idx}`;
+        div.style.animationDelay = `${Math.min(idx * 0.03, 0.35)}s`;
 
         let electiveHtml = "";
         if (sub.electiveOptions && sub.electiveOptions.length > 0) {
