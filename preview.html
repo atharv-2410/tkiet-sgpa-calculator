@@ -42,16 +42,16 @@ header {
     gap: 18px;
 }
 
-.logo {
-    width: 65px;
-    height: 65px;
-    border: 2px solid #e8c68e;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    color: #f5dba9;
-    font-size: 25px;
-    font-weight: bold;
+.college-logo {
+    height: 75px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 3px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    flex-shrink: 0;
 }
 
 .college h2 {
@@ -270,6 +270,8 @@ footer {
 }
 
 @media(max-width:600px) {
+    .college { gap: 12px; }
+    .college-logo { height: 52px; }
     .college h2 { font-size: 14px; }
     .info { grid-template-columns: 1fr 1fr; }
     .details { grid-template-columns: 1fr; }
@@ -293,7 +295,7 @@ footer {
 
 <header>
     <div class="college">
-        <div class="logo">T</div>
+        <img src="assets/logo.png" alt="TKIET Logo" class="college-logo">
         <div>
             <p>SHREE WARANA VIBHAG SHIKSHAN MANDAL'S</p>
             <h2>TATYASAHEB KORE INSTITUTE OF<br>
