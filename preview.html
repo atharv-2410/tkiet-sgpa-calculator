@@ -91,42 +91,6 @@ nav {
     flex-wrap: wrap;
 }
 
-.supabase-status-pill {
-    background: #e9f5ed;
-    color: #1b6336;
-    border: 1px solid #c2e2cc;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-}
-
-.supabase-status-pill:hover {
-    background: #d8edd0;
-}
-
-.supabase-status-pill.disconnected {
-    background: #fdf3e7;
-    color: #9c5c16;
-    border-color: #eed3b3;
-}
-
-.status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #2cb658;
-}
-
-.supabase-status-pill.disconnected .status-dot {
-    background: #e68523;
-}
-
 .portal-tag {
     background: #f0e6dc;
     color: #692c2c;
@@ -531,13 +495,7 @@ footer {
 
 <nav>
     <div>HOME &nbsp;/&nbsp; ACADEMICS &nbsp;/&nbsp; UNIVERSAL B.TECH SGPA CALCULATOR</div>
-    <div class="nav-right">
-        <div id="supabaseStatusPill" class="supabase-status-pill disconnected" onclick="openSupabaseModal()">
-            <span class="status-dot"></span>
-            <span id="supabaseStatusText">Connect Supabase</span>
-        </div>
-        <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
-    </div>
+    <div class="portal-tag">Autonomous Credit System (NEP 2020)</div>
 </nav>
 
 <main class="container">
@@ -680,36 +638,6 @@ footer {
 
 </main>
 
-<!-- Supabase Connection Modal -->
-<div id="supabaseModal" class="modal-overlay">
-    <div class="modal-content">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-            <h3 style="color:#692c2c;font-size:17px">Connect Supabase Cloud Database</h3>
-            <button type="button" onclick="closeSupabaseModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888">&times;</button>
-        </div>
-        <p style="font-size:12.5px;color:#666;line-height:1.5;margin-bottom:14px">
-            Connect your Supabase project to automatically save student SGPA calculations to the <code>student_results</code> table and enable PRN-based historical lookup.
-        </p>
-
-        <div style="margin-bottom:12px">
-            <label for="modalSupabaseUrl">Supabase Project URL</label>
-            <input id="modalSupabaseUrl" placeholder="https://your-project.supabase.co">
-        </div>
-
-        <div style="margin-bottom:14px">
-            <label for="modalSupabaseKey">Supabase Anon Public API Key</label>
-            <input id="modalSupabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..." type="password">
-        </div>
-
-        <div id="modalConnMessage" style="display:none;font-size:12px;padding:8px;border-radius:4px;margin-bottom:12px"></div>
-
-        <div style="display:flex;gap:10px;justify-content:flex-end">
-            <button type="button" class="reset" style="padding:9px 16px;font-size:13px" onclick="closeSupabaseModal()">Cancel</button>
-            <button type="button" class="calculate" style="padding:9px 20px;font-size:13px;flex:none" onclick="handleSaveSupabaseConfig()">Save & Connect</button>
-        </div>
-    </div>
-</div>
-
 <!-- PRN Lookup Modal -->
 <div id="prnLookupModal" class="modal-overlay">
     <div class="modal-content" style="max-width:650px">
@@ -744,63 +672,6 @@ let currentSemKey = "sem1_groupA";
 function initApp() {
     populateDepartments();
     onDepartmentChange();
-    updateSupabaseStatusUI();
-}
-
-function updateSupabaseStatusUI() {
-    const pill = document.getElementById("supabaseStatusPill");
-    const text = document.getElementById("supabaseStatusText");
-    if (typeof isSupabaseConfigured === "function" && isSupabaseConfigured()) {
-        pill.className = "supabase-status-pill";
-        text.textContent = "Supabase Connected";
-    } else {
-        pill.className = "supabase-status-pill disconnected";
-        text.textContent = "Connect Supabase";
-    }
-}
-
-function openSupabaseModal() {
-    const modal = document.getElementById("supabaseModal");
-    const urlInput = document.getElementById("modalSupabaseUrl");
-    const keyInput = document.getElementById("modalSupabaseKey");
-    urlInput.value = localStorage.getItem("TKIET_SUPABASE_URL") || "";
-    keyInput.value = localStorage.getItem("TKIET_SUPABASE_ANON_KEY") || "";
-    modal.style.display = "flex";
-}
-
-function closeSupabaseModal() {
-    document.getElementById("supabaseModal").style.display = "none";
-}
-
-function handleSaveSupabaseConfig() {
-    const url = document.getElementById("modalSupabaseUrl").value.trim();
-    const key = document.getElementById("modalSupabaseKey").value.trim();
-    const msg = document.getElementById("modalConnMessage");
-
-    if (!url || !key) {
-        msg.style.display = "block";
-        msg.style.background = "#fff2f2";
-        msg.style.color = "#a32a2a";
-        msg.textContent = "Please provide both Supabase Project URL and Anon API Key.";
-        return;
-    }
-
-    if (typeof updateSupabaseCredentials === "function") {
-        const ok = updateSupabaseCredentials(url, key);
-        if (ok) {
-            msg.style.display = "block";
-            msg.style.background = "#eef8f0";
-            msg.style.color = "#206935";
-            msg.textContent = "Connected successfully to Supabase!";
-            updateSupabaseStatusUI();
-            setTimeout(closeSupabaseModal, 900);
-        } else {
-            msg.style.display = "block";
-            msg.style.background = "#fff2f2";
-            msg.style.color = "#a32a2a";
-            msg.textContent = "Failed to initialize Supabase client. Check your URL format.";
-        }
-    }
 }
 
 function openPrnLookupModal() {
@@ -829,7 +700,7 @@ async function handleSearchByPrn() {
     if (typeof isSupabaseConfigured !== "function" || !isSupabaseConfigured()) {
         resultsDiv.innerHTML = `
             <div style="background:#fff3e0;padding:12px;border-radius:5px;color:#915412">
-                <strong>Supabase not connected.</strong> Please click 'Connect Supabase' in the top right navbar to configure your database credentials first.
+                Cloud database is not configured. Please ensure your Supabase credentials are set in <code>assets/supabaseConfig.js</code>.
             </div>
         `;
         return;
